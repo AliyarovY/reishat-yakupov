@@ -8,7 +8,7 @@
     el.classList.add('is-called');
   };
   const GOOGLE_SCRIPT = 'https://script.google.com/macros/s/AKfycbxOwgLpE_wQ4gLxHBfXfVsWdPzD9qu_su3BJvM89XWh_IwFkbdFqchZB3vQDRVArmVvSg/exec';
-  const ENDPOINT = location.hostname.endsWith('.github.io') ? GOOGLE_SCRIPT : '/api/leads';
+  const ENDPOINT = location.hostname.endsWith('localhost') ? '/api/leads' : GOOGLE_SCRIPT;
 
   const sw = $('.sw');
   if (sw) {
