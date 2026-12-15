@@ -7,7 +7,8 @@
     void el.offsetWidth;
     el.classList.add('is-called');
   };
-  const ENDPOINT = 'api/lead.php';
+  const GOOGLE_SCRIPT = 'https://script.google.com/macros/s/AKfycbxOwgLpE_wQ4gLxHBfXfVsWdPzD9qu_su3BJvM89XWh_IwFkbdFqchZB3vQDRVArmVvSg/exec';
+  const ENDPOINT = location.hostname.endsWith('.github.io') ? GOOGLE_SCRIPT : '/api/leads';
 
   const sw = $('.sw');
   if (sw) {
@@ -113,8 +114,9 @@
   const send = async (data) => {
     const r = await fetch(ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...data, page: location.href }),
+      // text/plain: с application/json браузер сначала шлёт OPTIONS, на который Google Script не отвечает
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ project: 'yakupov', ...data }),
     });
     if (!r.ok) throw new Error('http ' + r.status);
     const j = await r.json();
@@ -130,7 +132,7 @@
     bani: { name: 'Баня', q: 'Какой размер бани?', sizes: ['3×4 м', '4×6 м', '6×6 м', '6×8 м'], any: 'Другой размер или пока не знаю' },
     besedki: { name: 'Беседка или терраса', q: 'Какой размер?', sizes: ['3×3 м', '3×4 м', '4×6 м', 'Терраса к дому'], any: 'Другой размер или пока не знаю' },
     hozbloki: { name: 'Хозблок', q: 'Какой размер хозблока?', sizes: ['2×3 м', '3×4 м', '3×6 м', 'Больше'], any: 'Другой размер или пока не знаю' },
-    otdelka: { name: 'Отделка', q: 'Что отделываем?', sizes: ['Баня или сауна', 'Стены гипсокартоном', 'Вагонка или блок-хаус', 'Фасад, сайдинг'], any: 'Другое, расскажу по телефону' },
+    otdelka: { name: 'Отделка', label: 'Что отделать', q: 'Что отделываем?', sizes: ['Баня или сауна', 'Стены гипсокартоном', 'Вагонка или блок-хаус', 'Фасад, сайдинг'], any: 'Другое, расскажу по телефону' },
   };
 
   const quiz = $('#quiz');
@@ -193,7 +195,7 @@
       fail.hidden = true;
       busy(btn, true);
       try {
-        await send({ form: 'Расчёт', type: TYPES[state.type].name, size: state.size, phone: pretty(phone), name: $('#q-name').value.trim(), company: $('[name=company]', quiz).value });
+        await send({ service: TYPES[state.type].name, extra: { [TYPES[state.type].label || 'Размер']: state.size }, phone: pretty(phone), name: $('#q-name').value.trim(), company: $('[name=company]', quiz).value });
         $('[data-phone]', quiz).textContent = pretty(phone);
         go(3, true);
       } catch (err) {
@@ -224,7 +226,7 @@
       fail.hidden = true;
       busy(btn, true);
       try {
-        await send({ form: 'Перезвонить', phone: pretty(phone), name: $('#c-name').value.trim(), company: $('[name=company]', cb).value });
+        await send({ phone: pretty(phone), name: $('#c-name').value.trim(), company: $('[name=company]', cb).value });
         cb.innerHTML = '<div class="done"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2C7A3A"/><path d="M19 33.5l9 9 17-19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h3 tabindex="-1">Заявка у Ришата</h3><p>Он перезвонит на <b class="num"></b>.</p></div>';
         $('b', cb).textContent = pretty(phone);
         $('h3', cb).focus({ preventScroll: true });
